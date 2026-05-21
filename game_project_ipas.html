@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Cerdas Cermat Pintar</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:linear-gradient(135deg,#ff0000,#ffffff);
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+}
+
+#container{
+width:95%;
+max-width:900px;
+background:white;
+border-radius:20px;
+padding:25px;
+box-shadow:0 10px 30px rgba(0,0,0,0.3);
+text-align:center;
+}
+
+h1{
+color:#d40000;
+margin-bottom:20px;
+}
+
+.menuBtn{
+width:280px;
+padding:15px;
+margin:10px;
+border:none;
+border-radius:12px;
+background:gold;
+font-size:22px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.answerBtn{
+width:100%;
+padding:15px;
+margin:10px 0;
+border:none;
+border-radius:12px;
+background:#d40000;
+color:white;
+font-size:20px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.answerBtn:hover{
+transform:scale(1.02);
+}
+
+.hidden{
+display:none;
+}
+
+#question{
+font-size:28px;
+margin:20px 0;
+}
+
+#score,
+#timer{
+font-size:22px;
+margin:10px;
+}
+
+#timer{
+color:red;
+}
+
+#result{
+font-size:24px;
+margin-top:15px;
+font-weight:bold;
+}
+
+.infoBox{
+background:#f4f4f4;
+padding:20px;
+border-radius:15px;
+margin-top:20px;
+text-align:left;
+}
+
+.historyItem{
+background:#eeeeee;
+padding:12px;
+margin:10px 0;
+border-radius:10px;
+}
+
+#award{
+font-size:28px;
+color:goldenrod;
+margin-top:20px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="container">
+
+<h1>🇮🇩 CERDAS CERMAT PINTAR NUSANTARA DENGAN ARTIKULASI YANG JELAS 🇮🇩</h1>
+
+<!-- LOBBY -->
+<div id="lobby">
+
+<p>
+Selamat datang di game edukasi cerdas cermat!
+</p>
+
+<br>
+
+<button class="menuBtn" onclick="showDifficulty()">
+▶ PLAY
+</button>
+
+<button class="menuBtn" onclick="showInfo()">
+ℹ Informasi
+</button>
+
+<button class="menuBtn" onclick="showGuide()">
+📘 Petunjuk
+</button>
+
+<button class="menuBtn" onclick="showHistory()">
+📜 History
+</button>
+
+</div>
+
+<!-- PILIH LEVEL -->
+<div id="difficultyMenu" class="hidden">
+
+<h2>Pilih Tingkat Kesulitan</h2>
+
+<br>
+
+<button class="menuBtn" onclick="startGame('easy')">
+🟢 Mudah
+</button>
+
+<button class="menuBtn" onclick="startGame('normal')">
+🟡 Normal
+</button>
+
+<button class="menuBtn" onclick="startGame('hard')">
+🔴 Sulit
+</button>
+
+<br>
+
+<button class="menuBtn" onclick="backLobby()">
+🏠 Kembali Lobby
+</button>
+
+</div>
+
+<!-- GAME -->
+<div id="gameScreen" class="hidden">
+
+<div id="score">🏆 Skor: 0</div>
+
+<div id="timer">⏳ Waktu: 15</div>
+
+<div id="question"></div>
+
+<div id="answers"></div>
+
+<div id="result"></div>
+
+</div>
+
+<!-- GAME OVER -->
+<div id="gameOver" class="hidden">
+
+<h2>🎉 SELAMAT 🎉</h2>
+
+<p id="finalScore"></p>
+
+<div id="award"></div>
+
+<div id="evaluation"></div>
+
+<br>
+
+<button class="menuBtn" onclick="restartGame()">
+🔄 Main Lagi
+</button>
+
+<button class="menuBtn" onclick="backLobby()">
+🏠 Lobby
+</button>
+
+</div>
+
+<!-- INFORMASI -->
+<div id="infoScreen" class="hidden infoBox">
+
+<h2>ℹ Informasi</h2>
+
+<br>
+
+<p>
+Game ini bertujuan melatih kemampuan berpikir,
+logika, dan wawasan pemain.
+</p>
+
+<br>
+
+<button class="menuBtn" onclick="backLobby()">
+🏠 Kembali
+</button>
+
+</div>
+
+<!-- PETUNJUK -->
+<div id="guideScreen" class="hidden infoBox">
+
+<h2>📘 Petunjuk Bermain</h2>
+
+<br>
+
+<p>1. Tekan tombol PLAY.</p>
+
+<p>2. Pilih tingkat kesulitan.</p>
+
+<p>3. Jawab soal sebelum waktu habis.</p>
+
+<p>4. Jawaban benar menambah skor.</p>
+
+<p>5. Setelah selesai akan mendapat penghargaan.</p>
+
+<br>
+
+<button class="menuBtn" onclick="backLobby()">
+🏠 Kembali
+</button>
+
+</div>
+
+<!-- HISTORY -->
+<div id="historyScreen" class="hidden infoBox">
+
+<h2>📜 History Permainan</h2>
+
+<div id="historyList"></div>
+
+<br>
+
+<button class="menuBtn" onclick="backLobby()">
+🏠 Kembali
+</button>
+
+</div>
+
+</div>
+
+<!-- SUARA -->
+<audio id="correctSound">
+<source src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="wrongSound">
+<source src="https://assets.mixkit.co/active_storage/sfx/2870/2870-preview.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+
+const easyQuestions = [
+
+{
+q:"Ibukota Indonesia?",
+a:["Jakarta","Bandung","Surabaya"],
+c:"Jakarta"
+},
+
+{
+q:"2 + 2 = ?",
+a:["4","5","6"],
+c:"4"
+}
+
+];
+
+const normalQuestions = [
+
+{
+q:"Planet terbesar?",
+a:["Mars","Jupiter","Venus"],
+c:"Jupiter"
+},
+
+{
+q:"5 x 6 = ?",
+a:["30","20","40"],
+c:"30"
+}
+
+];
+
+const hardQuestions = [
+
+{
+q:"12 x 12 - 44 = ?",
+a:["100","144","120"],
+c:"100"
+},
+
+{
+q:"2,4,8,16,?",
+a:["24","32","20"],
+c:"32"
+}
+
+];
+
+let questions = [];
+let currentQuestion = 0;
+let score = 0;
+let timerValue = 15;
+let timer;
+let currentDifficulty = "easy";
+
+const correctSound =
+document.getElementById("correctSound");
+
+const wrongSound =
+document.getElementById("wrongSound");
+
+const lobby =
+document.getElementById("lobby");
+
+const difficultyMenu =
+document.getElementById("difficultyMenu");
+
+const gameScreen =
+document.getElementById("gameScreen");
+
+const gameOver =
+document.getElementById("gameOver");
+
+const infoScreen =
+document.getElementById("infoScreen");
+
+const guideScreen =
+document.getElementById("guideScreen");
+
+const historyScreen =
+document.getElementById("historyScreen");
+
+const questionText =
+document.getElementById("question");
+
+const answersBox =
+document.getElementById("answers");
+
+const scoreText =
+document.getElementById("score");
+
+const timerText =
+document.getElementById("timer");
+
+const resultText =
+document.getElementById("result");
+
+function hideAll(){
+
+lobby.classList.add("hidden");
+difficultyMenu.classList.add("hidden");
+gameScreen.classList.add("hidden");
+gameOver.classList.add("hidden");
+infoScreen.classList.add("hidden");
+guideScreen.classList.add("hidden");
+historyScreen.classList.add("hidden");
+
+}
+
+function backLobby(){
+
+hideAll();
+
+lobby.classList.remove("hidden");
+
+}
+
+function showDifficulty(){
+
+hideAll();
+
+difficultyMenu.classList.remove("hidden");
+
+}
+
+function showInfo(){
+
+hideAll();
+
+infoScreen.classList.remove("hidden");
+
+}
+
+function showGuide(){
+
+hideAll();
+
+guideScreen.classList.remove("hidden");
+
+}
+
+function showHistory(){
+
+hideAll();
+
+historyScreen.classList.remove("hidden");
+
+loadHistory();
+
+}
+
+function startGame(level){
+
+currentDifficulty = level;
+
+if(level === "easy"){
+questions = easyQuestions;
+}
+
+if(level === "normal"){
+questions = normalQuestions;
+}
+
+if(level === "hard"){
+questions = hardQuestions;
+}
+
+currentQuestion = 0;
+score = 0;
+
+hideAll();
+
+gameScreen.classList.remove("hidden");
+
+loadQuestion();
+
+}
+
+function loadQuestion(){
+
+clearInterval(timer);
+
+timerValue = 15;
+
+timerText.innerText =
+"⏳ Waktu: " + timerValue;
+
+timer = setInterval(()=>{
+
+timerValue--;
+
+timerText.innerText =
+"⏳ Waktu: " + timerValue;
+
+if(timerValue <= 0){
+
+clearInterval(timer);
+
+nextQuestion();
+
+}
+
+},1000);
+
+const q = questions[currentQuestion];
+
+questionText.innerText = q.q;
+
+answersBox.innerHTML = "";
+
+q.a.forEach(answer=>{
+
+const btn =
+document.createElement("button");
+
+btn.classList.add("answerBtn");
+
+btn.innerText = answer;
+
+btn.onclick = ()=>checkAnswer(answer);
+
+answersBox.appendChild(btn);
+
+});
+
+}
+
+function checkAnswer(answer){
+
+const q = questions[currentQuestion];
+
+if(answer === q.c){
+
+score += 10;
+
+resultText.innerText =
+"✅ Jawaban Benar";
+
+resultText.style.color = "green";
+
+correctSound.play();
+
+}else{
+
+resultText.innerText =
+"❌ Jawaban Salah";
+
+resultText.style.color = "red";
+
+wrongSound.play();
+
+}
+
+scoreText.innerText =
+"🏆 Skor: " + score;
+
+clearInterval(timer);
+
+setTimeout(()=>{
+
+nextQuestion();
+
+},1200);
+
+}
+
+function nextQuestion(){
+
+resultText.innerText = "";
+
+currentQuestion++;
+
+if(currentQuestion >= questions.length){
+
+endGame();
+
+}else{
+
+loadQuestion();
+
+}
+
+}
+
+function endGame(){
+
+hideAll();
+
+gameOver.classList.remove("hidden");
+
+document.getElementById("finalScore")
+.innerText =
+"🏆 Skor Akhir: " + score;
+
+let penghargaan = "";
+let evaluasi = "";
+
+if(score >= 20){
+
+penghargaan =
+"🥇 Jenius Nusantara";
+
+evaluasi =
+"Kamu sangat cepat dan cerdas!";
+
+}else if(score >= 10){
+
+penghargaan =
+"🥈 Ahli Cerdas Cermat";
+
+evaluasi =
+"Kemampuan berpikirmu sudah bagus!";
+
+}else{
+
+penghargaan =
+"🥉 Peserta Hebat";
+
+evaluasi =
+"Tetap semangat belajar!";
+
+}
+
+document.getElementById("award")
+.innerText = penghargaan;
+
+document.getElementById("evaluation")
+.innerText =
+"📋 Evaluasi: " + evaluasi;
+
+saveHistory(score,penghargaan);
+
+}
+
+function restartGame(){
+
+startGame(currentDifficulty);
+
+}
+
+function saveHistory(score,penghargaan){
+
+let history =
+JSON.parse(localStorage.getItem("history")) || [];
+
+history.push({
+score:score,
+award:penghargaan,
+date:new Date().toLocaleString()
+});
+
+localStorage.setItem(
+"history",
+JSON.stringify(history)
+);
+
+}
+
+function loadHistory(){
+
+const historyList =
+document.getElementById("historyList");
+
+historyList.innerHTML = "";
+
+let history =
+JSON.parse(localStorage.getItem("history")) || [];
+
+if(history.length === 0){
+
+historyList.innerHTML =
+"<p>Belum ada history permainan.</p>";
+
+}
+
+history.reverse().forEach(item=>{
+
+const div =
+document.createElement("div");
+
+div.classList.add("historyItem");
+
+div.innerHTML = `
+🏆 Skor: ${item.score}<br>
+🎖 Penghargaan: ${item.award}<br>
+📅 ${item.date}
+`;
+
+historyList.appendChild(div);
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
